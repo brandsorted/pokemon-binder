@@ -1,10 +1,13 @@
 // Your collection. 1 = we have it, 0 = we still need it.
 // Third value = card number, used to show the card photo (from pokemontcg.io).
 // Optional fourth value = price key in prices.js, when two cards share a number.
+// "search" builds each card's eBay / PriceCharting price links ({name} and {num} are filled in).
+// Ticking cards off on the live page saves changes to this file.
 // To add a set, copy a block inside "sets" and change it.
 window.BINDER = {
   "imageBase": "https://images.scrydex.com/pokemon/",
   "imageSuffix": "/small",
+  "repo": "brandsorted/pokemon-binder",
   "updated": "2026-12-21",
   "sets": [
     {
@@ -14,6 +17,7 @@ window.BINDER = {
         {
           "name": "Main set",
           "img": "me55-",
+          "search": "{name} {num}/128",
           "cards": [
             ["Exeggcute",1,"001"],
             ["Alolan Exeggutor",0,"002"],
@@ -118,6 +122,7 @@ window.BINDER = {
         {
           "name": "Special illustration rares and other secret rares",
           "img": "me55-",
+          "search": "{name} {num}/128",
           "cards": [
             ["Fuecoco ex",0,"147"],
             ["Greninja ex",0,"148"],
@@ -136,6 +141,7 @@ window.BINDER = {
         {
           "name": "Pikachu collection",
           "img": "me55-",
+          "search": "{name} {num}/128",
           "cards": [
             ["01/30 Pikachu",1,"023"],
             ["02/30 Pikachu",1,"024"],
@@ -172,6 +178,7 @@ window.BINDER = {
         {
           "name": "Promos",
           "img": "mep-",
+          "search": "{name} mep {num}",
           "cards": [
             ["Alolan Exeggutor – MEP 094",1,"094"],
             ["Lucario – MEP 095",0,"095"],

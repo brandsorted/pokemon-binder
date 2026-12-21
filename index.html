@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pokémon binder tracker</title>
-<meta name="claude:search" content="A Pokémon card binder tracker that shows which cards of a set are already in the collection and which are still needed. Cards show their photos in binder-style pockets, in full colour when owned and empty when missing, with progress bars per section, a search box and a have/need filter. Works like a checklist or set completion tracker, with a copyable shopping list of missing cards.">
+<meta name="claude:search" content="A Pokémon card binder tracker that shows which cards of a set are already in the collection and which are still needed. Cards show their photos in binder-style pockets, in full colour when owned and greyed out when missing, with collapsible sections, a 3x3 binder page view, typical eBay Australia prices with weekly trend arrows and links to sold listings. Owners can tick cards off on the page. Works like a set completion checklist or collection tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://images.scrydex.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fffdf4,#121212);--ink:light-dark(#1d1b16,#f4f1e6);--soft:light-dark(#6b665a,#a9a493);--y:#ffcb05;--r:#e3350d;--blue:#2a75bb;--pocket:light-dark(#f1ecdc,#1f1f1f);--line:light-dark(#ddd5bd,#333);--card:light-dark(#ffffff,#2a2a2a)}
+:root{color-scheme:light dark;--bg:light-dark(#fffdf4,#121212);--ink:light-dark(#1d1b16,#f4f1e6);--soft:light-dark(#6b665a,#a9a493);--y:#ffcb05;--r:#e3350d;--g:#1e8e4a;--blue:#2a75bb;--pocket:light-dark(#f1ecdc,#1f1f1f);--line:light-dark(#ddd5bd,#333);--card:light-dark(#ffffff,#2a2a2a);--sleeve:light-dark(#2b2f3a,#0c0d10)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -31,6 +31,7 @@ header h1{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:4px 0 10px;font
 .tabs button[aria-pressed=true]{background:#1d1b16;color:var(--y)}
 .lede{margin:0;font-size:17px;max-width:60ch}
 .lede b{color:var(--r)}
+.lede small{display:block;font-size:14px;margin-top:6px}
 .big{display:flex;align-items:center;gap:20px;justify-self:end}
 .ring{width:150px;height:150px;flex:none}
 .stat .num{font-size:44px;font-weight:800;line-height:1}
@@ -64,33 +65,61 @@ header h1{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:4px 0 10px;font
 @media(min-width:721px){.bar{position:sticky;top:0;z-index:5}}
 .bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:12px}
 .seg{display:flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
-.seg button{border:0;background:transparent;padding:8px 16px;min-height:40px;cursor:pointer;font-weight:600}
+.seg button{border:0;background:transparent;padding:8px 14px;min-height:40px;cursor:pointer;font-weight:600}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-#q{flex:1 1 200px;font-size:16px;padding:10px 14px;min-height:44px;border:2px solid var(--line);border-radius:12px;background:var(--card)}
-.copy{border:0;background:var(--r);color:#fff;font-weight:600;padding:10px 16px;min-height:44px;border-radius:12px;cursor:pointer}
+.seg[aria-disabled=true]{opacity:.4;pointer-events:none}
+#q{flex:1 1 180px;font-size:16px;padding:10px 14px;min-height:44px;border:2px solid var(--line);border-radius:12px;background:var(--card)}
+.btn{border:2px solid var(--ink);background:transparent;font-weight:600;padding:8px 14px;min-height:44px;border-radius:12px;cursor:pointer}
+.btn.red{border-color:var(--r);background:var(--r);color:#fff}
+.btn.go{border-color:var(--g);background:var(--g);color:#fff}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.editbar{display:none;background:var(--ink);color:var(--bg)}
+.editing .editbar{display:block}
+.editbar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:10px}
+.editbar p{margin:0;flex:1 1 260px;font-size:15px}
+.editbar .btn{border-color:var(--bg);color:var(--bg)}
+.editbar .btn.go{border-color:var(--g);color:#fff}
 </style>
-<div class="bar">
+<div class="bar" id="bar">
   <div class="wrap">
-    <div class="seg" role="group" aria-label="Show">
+    <div class="seg" role="group" aria-label="Layout" id="views">
+      <button data-v="grid" aria-pressed="true">Grid</button>
+      <button data-v="binder" aria-pressed="false">Binder pages</button>
+    </div>
+    <div class="seg" role="group" aria-label="Show" id="filters">
       <button data-f="all" aria-pressed="true">All</button>
       <button data-f="have" aria-pressed="false">Have</button>
       <button data-f="need" aria-pressed="false">Need</button>
     </div>
     <input id="q" type="search" placeholder="Search a card, e.g. Umbreon" aria-label="Search cards">
-    <button class="copy" id="copy">Copy need list</button>
+    <button class="btn" id="edit" hidden aria-pressed="false">Tick off cards</button>
+    <button class="btn red" id="copy">Copy need list</button>
+  </div>
+  <div class="editbar">
+    <div class="wrap">
+      <p id="editMsg">Tap a card to switch it between Have and Need.</p>
+      <button class="btn go" id="save" disabled>Save</button>
+      <button class="btn" id="undo">Undo changes</button>
+      <button class="btn" id="done">Done</button>
+    </div>
   </div>
 </div>
 
 <style>
-main{padding-block:28px 60px}
-.sec{margin-bottom:44px}
-.sh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:10px}
-.sh h2{font-size:clamp(22px,3vw,28px);margin:0;line-height:1.1}
+main{padding-block:24px 60px}
+.sec{margin-bottom:28px}
+.sh{width:100%;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin:0 0 10px;padding:8px 0;border:0;background:none;text-align:left;cursor:pointer}
+.sh h2{font-size:clamp(22px,3vw,28px);margin:0;line-height:1.1;display:flex;align-items:center;gap:10px}
+.sh h2::before{content:"";width:10px;height:10px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(45deg);margin:-4px 4px 0 2px;transition:transform .2s}
+.sh[aria-expanded=false] h2::before{transform:rotate(-45deg);margin-top:2px}
 .sh .c{font-weight:600;color:var(--soft)}
 .sh .c b{color:var(--ink)}
 .prog{height:10px;background:var(--pocket);border-radius:99px;overflow:hidden;margin-bottom:18px}
 .prog i{display:block;height:100%;background:var(--y);border-radius:99px}
 .prog i.done{background:#3aa655}
+.sec.shut .body{display:none}
+.tools{display:flex;gap:14px;justify-content:flex-end;margin-bottom:8px}
+.tools button{border:0;background:none;color:var(--soft);font-weight:600;cursor:pointer;padding:6px 2px;min-height:36px;text-decoration:underline}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;background:var(--pocket);padding:12px;border-radius:16px;border:1px solid var(--line)}
 .pk{position:relative;aspect-ratio:63/88;border-radius:10px;padding:10px 9px;display:flex;flex-direction:column;justify-content:space-between;font-size:14px;line-height:1.25}
 .pk.h{background:linear-gradient(150deg,#fff6c2 0%,#ffcb05 38%,#ffe57a 55%,#f7b500 100%);color:#1d1b16;box-shadow:0 1px 0 rgba(0,0,0,.08),0 3px 8px rgba(0,0,0,.12)}
@@ -105,22 +134,74 @@ main{padding-block:28px 60px}
 .pk:has(img.ok) .no,.pk:has(img.ok) .nm{visibility:hidden}
 .pk.n:has(img.ok){padding:6px}
 .pk.n:has(img) img{inset:4px;width:calc(100% - 8px);height:calc(100% - 8px)}
+.pk.h .tag{background:rgba(29,27,22,.85);color:#ffcb05}
+.pk.n .tag{background:var(--r);color:#fff}
+.pk.changed{outline:3px solid var(--blue);outline-offset:2px}
+.editing .pk{cursor:pointer}
+.editing .pk:hover{transform:translateY(-2px)}
 .cap{font-size:13px;line-height:1.25;margin-top:5px;overflow-wrap:anywhere}
 .cap span{color:var(--soft);font-weight:600;margin-right:4px}
 .pr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;margin-top:3px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none}
 .pr:hover .amt{text-decoration:underline}
 .pr b{font-size:12.5px;font-weight:700}
 .pr .ls{flex-basis:100%;font-size:12.5px;font-weight:500;color:var(--soft)}
-.pr .up{color:#1e8e4a}.pr .down{color:var(--r)}.pr .steady,.pr .na{color:var(--soft);font-weight:600}
-.lede small{display:block;font-size:14px;margin-top:6px}
-.pk.h .tag{background:rgba(29,27,22,.85);color:#ffcb05}
-.pk.n .tag{background:var(--r);color:#fff}
+.pr .up{color:var(--g)}.pr .down{color:var(--r)}.pr .steady,.pr .na{color:var(--soft);font-weight:600}
+.lk{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:4px;font-size:12.5px;font-weight:600}
+.lk a{color:var(--blue)}
 .empty{color:var(--soft);padding:8px 2px}
 footer{color:var(--soft);font-size:14px;padding-bottom:40px}
 @media(max-width:480px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:8px}.pk{font-size:12.5px;padding:7px 6px}.pk .tag{font-size:11px;padding:1px 6px}}
 </style>
 <main class="wrap" id="main"></main>
-<footer class="wrap" id="foot"></footer>
+
+<style>
+.pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:860px){.pages{grid-template-columns:minmax(0,1fr)}}
+.page{background:var(--sleeve);border-radius:14px;padding:14px 14px 10px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.page .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.page .slot{background:rgba(255,255,255,.06);border-radius:10px;padding:5px}
+.page .slot.blank{aspect-ratio:63/88}
+.page .pk.n{background:#1c1f27;color:#f4f1e6}
+.page .pl{display:flex;justify-content:space-between;color:#c9c4b4;font-size:13px;margin-top:8px}
+.page .slot .t{display:block;color:#e7e2d3;font-size:12px;line-height:1.2;margin-top:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+</style>
+
+<style>
+dialog{max-width:560px;width:calc(100% - 32px);border:0;border-radius:16px;padding:0;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog form{padding:22px}
+dialog h3{margin:0 0 8px;font-size:22px}
+dialog ol{padding-left:20px;margin:8px 0 14px}
+dialog li{margin-bottom:6px}
+dialog label{display:block;font-weight:600;margin:12px 0 6px}
+dialog input{width:100%;font-size:16px;padding:10px 12px;min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--card)}
+dialog .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:16px}
+dialog .note{color:var(--soft);font-size:14px;margin:10px 0 0}
+dialog .err{color:var(--r);font-weight:600;font-size:14px;margin:10px 0 0}
+</style>
+<dialog id="keyDlg">
+  <form method="dialog" id="keyForm">
+    <h3>Let this device save tick-offs</h3>
+    <p style="margin:0">Ticking cards off saves straight to your GitHub page. This device needs a GitHub key that can only change this one repository. You only do this once per device.</p>
+    <ol>
+      <li><a id="tokLink" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Open GitHub's new key page</a> (signed in as the account that owns the page).</li>
+      <li>Name it <b>binder tracker</b> and pick an expiry (1 year is fine).</li>
+      <li>Under <b>Repository access</b> choose <b>Only select repositories</b> and pick <b id="repoName">pokemon-binder</b>.</li>
+      <li>Under <b>Permissions → Repository permissions</b>, set <b>Contents</b> to <b>Read and write</b>.</li>
+      <li>Click <b>Generate token</b>, copy it and paste it below.</li>
+    </ol>
+    <label for="tok">GitHub key</label>
+    <input id="tok" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+    <p class="note">It's stored on this device only, in this browser. You can remove it any time with "Forget key".</p>
+    <p class="err" id="keyErr" hidden></p>
+    <div class="row">
+      <button class="btn" value="cancel" id="keyCancel">Cancel</button>
+      <button class="btn go" value="ok" id="keyOk">Save key</button>
+    </div>
+  </form>
+</dialog>
+
+<footer class="wrap"><p id="foot"></p><p><button class="btn" id="forget" hidden>Forget this device's GitHub key</button></p></footer>
 
 <script>
 // Always load the latest card list and prices, not a copy the browser saved earlier.
@@ -130,9 +211,45 @@ footer{color:var(--soft);font-size:14px;padding-bottom:40px}
 {
 const D = window.BINDER || {sets:[]};
 const P = (window.PRICES && window.PRICES.prices) || {};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const aud = n => '$' + n.toLocaleString('en-AU', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const fmtDate = d => new Date(d + 'T00:00:00').toLocaleDateString('en-AU', {day: 'numeric', month: 'short'});
-const keyOf = (sec, c) => c[3] || (c[2] && !/[a-z]/i.test(c[2]) ? (sec.img || '') + parseInt(c[2], 10) : '');
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+
+// ---------------------------------------------------------------- card helpers
+const isId = c => c[2] && /[a-z]/i.test(c[2]);
+const keyOf = (sec, c) => c[3] || (c[2] && !isId(c) ? (sec.img || '') + parseInt(c[2], 10) : '');
+const imgOf = (sec, c) => { if (!c[2] || !D.imageBase) return ''; const ref = isId(c) ? c[2] : (sec.img || '') + (parseInt(c[2], 10) || c[2]); return D.imageBase + ref + (D.imageSuffix || ''); };
+function searchOf(sec, c){
+  const raw = c[0];
+  let base = raw.replace(/^\d+\/\d+\s+/, '').replace(/\s*\([^)]*\)/g, '');
+  let extra = '';
+  const dash = base.split(/\s+–\s+/);
+  base = dash[0].trim();
+  if (dash[1] && !/^MEP\s*\d+$/i.test(dash[1].trim())) extra = dash[1].replace(/\bpromo\b/ig, '').replace(/pok[eé]mon center/i, 'pokemon center').trim();
+  let num = '';
+  let tpl = sec.search;
+  if (isId(c)) {
+    const m = c[2].match(/(\d+)$/); num = m ? m[1].padStart(3, '0') : '';
+    const prefix = c[2].replace(/\d+$/, '');   // e.g. a set card given away as a promo uses its set's search
+    const home = D.sets.flatMap(x => x.sections).find(x => x.img === prefix && x.search);
+    if (home) tpl = home.search;
+  }
+  else if (c[2]) num = c[2];
+  if (!num) return (base + ' ' + extra).trim();
+  return ((tpl || '{name} {num}').replace('{name}', base).replace('{num}', num) + ' ' + extra).trim();
+}
+function linksHtml(sec, c){
+  const q = searchOf(sec, c);
+  const ebay = 'https://www.ebay.com.au/sch/i.html?' + new URLSearchParams({_nkw: q, _sacat: '183454', LH_Sold: '1', LH_Complete: '1', LH_PrefLoc: '1'});
+  const pc = 'https://www.pricecharting.com/search-products?' + new URLSearchParams({type: 'prices', q: q.replace('/128', '') + (/mep/i.test(q) ? '' : ' 30th celebration')});
+  return `<span class="lk"><a href="${esc(ebay)}" target="_blank" rel="noopener">eBay AU sold</a><a href="${esc(pc)}" target="_blank" rel="noopener">PriceCharting</a></span>`;
+}
 function priceHtml(p){
   if(!p) return '';
   const arrow = p.trend === 'up' ? `<b class="up">▲ ${Math.round(p.change*100)}%</b>` : p.trend === 'down' ? `<b class="down">▼ ${Math.abs(Math.round(p.change*100))}%</b>` : p.trend === 'steady' ? '<b class="steady">→ steady</b>' : '<b class="na">– no weekly trend yet</b>';
@@ -140,16 +257,45 @@ function priceHtml(p){
   const tip = `Typical delivered price (card + postage) on eBay Australia: median of ${p.typicalN || 1} recent sale(s), Best Offers left out. Last sale ${aud(p.last)} delivered on ${fmtDate(p.lastDate)}` + (p.week ? `. Median this week ${aud(p.week)} (${p.n7} sales) vs ${aud(p.prevWeek)} the week before (${p.nPrev} sales)` : '');
   return `<a class="pr" href="${esc(p.lastUrl)}" target="_blank" rel="noopener" title="${esc(tip)}"><span class="amt">${aud(typ)}</span>${arrow}<small class="ls">last sale ${aud(p.last)}, ${fmtDate(p.lastDate)}</small></a>`;
 }
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let f = 'all', q = '';
-try { f = localStorage.getItem('binderFilter') || 'all'; } catch(e) {}
-const $ = id => document.getElementById(id);
+
+// ---------------------------------------------------------------- state
+let f = store.get('binderFilter', 'all'), view = store.get('binderView', 'grid'), q = '';
+let shut = new Set(store.get('binderShut', []));
+let editing = false;
+// Pending tick-offs not yet saved to GitHub: { "set|secIdx|cardIdx": 0/1 }
+let pending = store.get('binderPending', {});
+const pkey = (s, si, ci) => `${s.id}|${si}|${ci}`;
+const original = new Map();   // values as loaded from data.js
+D.sets.forEach(s => s.sections.forEach((sec, si) => sec.cards.forEach((c, ci) => original.set(pkey(s, si, ci), c[1]))));
+for (const [k, v] of Object.entries(pending)) {     // reapply unsaved changes after a reload
+  const [sid, si, ci] = k.split('|'); const s = D.sets.find(x => x.id === sid); const c = s?.sections[+si]?.cards[+ci];
+  if (!c || original.get(k) === v) { delete pending[k]; continue; }
+  c[1] = v;
+}
+const nPending = () => Object.keys(pending).length;
 const cur = () => D.sets.find(s => s.id === location.hash.slice(1)) || D.sets[0];
+
+const onGitHub = /\.github\.io$/.test(location.hostname);
+const repo = onGitHub ? `${location.hostname.split('.')[0]}/${location.pathname.split('/').filter(Boolean)[0] || ''}` : D.repo;
+if (onGitHub && repo) $('edit').hidden = false;
+$('repoName').textContent = (repo || '').split('/')[1] || 'pokemon-binder';
 
 function count(cards){ const h = cards.filter(c => c[1]).length; return [h, cards.length]; }
 
+// ---------------------------------------------------------------- render
+function cardHtml(s, sec, si, c, ci, small){
+  const num = c[2] && !isId(c) ? '#' + c[2] : '';
+  const src = imgOf(sec, c);
+  const img = src ? `<img loading="lazy" decoding="async" src="${esc(src)}" alt="${esc(c[0])}">` : '';
+  const ch = pkey(s, si, ci) in pending ? ' changed' : '';
+  const pk = `<div class="pk ${c[1]?'h':'n'}${ch}" data-k="${esc(pkey(s, si, ci))}" ${editing ? 'role="button" tabindex="0"' : ''} title="${esc(c[0])}">${img}<span class="no">${esc(num || ci+1)}</span><span class="nm">${esc(c[0])}</span><span class="tag">${c[1]?'Have':'Need'}</span></div>`;
+  if (small) return pk + `<span class="t">${esc((num ? num + ' ' : '') + c[0].replace(/^\d+\/\d+\s+/, ''))}</span>`;
+  return `<div>${pk}<div class="cap">${num?`<span>${esc(num)}</span>`:''}${esc(c[0])}${priceHtml(P[keyOf(sec,c)])}${linksHtml(sec, c)}</div></div>`;
+}
+
 function render(){
   const s = cur(); if(!s) return;
+  document.body.classList.toggle('editing', editing);
   $('tabs').innerHTML = D.sets.map(x => `<button data-id="${esc(x.id)}" aria-pressed="${x===s}">${esc(x.name)}</button>`).join('');
   const all = s.sections.flatMap(x => x.cards);
   const [h, t] = count(all);
@@ -160,40 +306,170 @@ function render(){
   if (need.length && window.PRICES) $('lede').innerHTML += `<small>The ${need.length} priced cards we still need typically cost about ${aud(need.reduce((a, x) => a + (x.typical ?? x.last), 0))} in total delivered on eBay Australia (card + postage, prices updated ${fmtDate(window.PRICES.updated)}).</small>`;
   $('have').textContent = h; $('needN').textContent = t - h; $('pct').textContent = p + '%';
   $('arc').setAttribute('stroke-dasharray', `${(2*Math.PI*50*p/100).toFixed(1)} 400`);
-  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === f));
+  document.querySelectorAll('#filters button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === f));
+  document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === view));
+  $('filters').setAttribute('aria-disabled', view === 'binder');
+  $('q').disabled = view === 'binder';
+  $('edit').setAttribute('aria-pressed', editing);
+  $('edit').textContent = editing ? 'Ticking off…' : 'Tick off cards';
+  const np = nPending();
+  $('save').disabled = !np;
+  $('save').textContent = np ? `Save ${np} change${np>1?'s':''}` : 'Save';
+  $('undo').disabled = !np;
+
   const ql = q.trim().toLowerCase();
-  $('main').innerHTML = s.sections.map(sec => {
+  let page = 0;
+  const tools = `<div class="tools"><button data-all="open">Open all</button><button data-all="shut">Close all</button></div>`;
+  $('main').innerHTML = tools + s.sections.map((sec, si) => {
     const [sh, st] = count(sec.cards);
     const sp = st ? sh / st * 100 : 0;
-    const shown = sec.cards.map((c,i)=>[c,i]).filter(([c]) => (f==='all' || (f==='have') === !!c[1]) && (!ql || c[0].toLowerCase().includes(ql)));
-    const cards = shown.map(([c,i]) => {
-      const isId = c[2] && /[a-z]/i.test(c[2]);
-      const ref = c[2] ? (isId ? c[2] : (sec.img || '') + (parseInt(c[2], 10) || c[2])) : '';
-      const num = c[2] && !isId ? '#' + c[2] : '';
-      const img = ref && D.imageBase ? `<img loading="lazy" decoding="async" src="${esc(D.imageBase + ref + (D.imageSuffix || ''))}" alt="${esc(c[0])}">` : '';
-      return `<div><div class="pk ${c[1]?'h':'n'}">${img}<span class="no">${esc(num || i+1)}</span><span class="nm">${esc(c[0])}</span><span class="tag">${c[1]?'Have':'Need'}</span></div><div class="cap">${num?`<span>${esc(num)}</span>`:''}${esc(c[0])}${priceHtml(P[keyOf(sec,c)])}</div></div>`;
-    }).join('');
-    return `<section class="sec"><div class="sh"><h2>${esc(sec.name)}</h2><span class="c"><b>${sh}</b> of ${st} · ${st-sh} to find</span></div>
+    const id = `${s.id}|${sec.name}`;
+    const isShut = shut.has(id);
+    let body;
+    if (view === 'binder') {
+      const pages = [];
+      for (let i = 0; i < sec.cards.length; i += 9) {
+        page++;
+        const slots = sec.cards.slice(i, i + 9).map((c, k) => `<div class="slot">${cardHtml(s, sec, si, c, i + k, true)}</div>`);
+        while (slots.length < 9) slots.push('<div class="slot blank"></div>');
+        const got = sec.cards.slice(i, i + 9).filter(c => c[1]).length, of = Math.min(9, sec.cards.length - i);
+        pages.push(`<div class="page"><div class="slots">${slots.join('')}</div><div class="pl"><span>Page ${page}</span><span>${got} of ${of} filled</span></div></div>`);
+      }
+      body = `<div class="pages">${pages.join('')}</div>`;
+    } else {
+      const shown = sec.cards.map((c,i)=>[c,i]).filter(([c]) => (f==='all' || (f==='have') === !!c[1]) && (!ql || c[0].toLowerCase().includes(ql)));
+      const cards = shown.map(([c,i]) => cardHtml(s, sec, si, c, i, false)).join('');
+      body = cards ? `<div class="grid">${cards}</div>` : `<p class="empty">No cards match.</p>`;
+    }
+    return `<section class="sec${isShut ? ' shut' : ''}"><button class="sh" aria-expanded="${!isShut}" data-sec="${esc(id)}"><h2>${esc(sec.name)}</h2><span class="c"><b>${sh}</b> of ${st} · ${st-sh} to find</span></button>
       <div class="prog"><i class="${sh===st?'done':''}" style="width:${sp}%"></i></div>
-      ${cards ? `<div class="grid">${cards}</div>` : `<p class="empty">No cards match.</p>`}</section>`;
+      <div class="body">${body}</div></section>`;
   }).join('');
   $('foot').textContent = D.updated ? `List last updated ${D.updated}.` : '';
+  $('forget').hidden = !store.get('binderToken', '');
 }
 
-function needText(){
+// ---------------------------------------------------------------- saving to GitHub
+function serialize(){
+  const J = v => JSON.stringify(v);
+  const L = [
+    '// Your collection. 1 = we have it, 0 = we still need it.',
+    '// Third value = card number, used to show the card photo (from pokemontcg.io).',
+    '// Optional fourth value = price key in prices.js, when two cards share a number.',
+    '// "search" builds each card\'s eBay / PriceCharting price links ({name} and {num} are filled in).',
+    '// Ticking cards off on the live page saves changes to this file.',
+    '// To add a set, copy a block inside "sets" and change it.',
+    'window.BINDER = {'];
+  const top = Object.keys(D).filter(k => k !== 'sets');
+  top.forEach(k => L.push(`  ${J(k)}: ${J(D[k])},`));
+  L.push('  "sets": [');
+  D.sets.forEach((s, i) => {
+    L.push('    {');
+    Object.keys(s).filter(k => k !== 'sections').forEach(k => L.push(`      ${J(k)}: ${J(s[k])},`));
+    L.push('      "sections": [');
+    s.sections.forEach((sec, j) => {
+      L.push('        {');
+      Object.keys(sec).filter(k => k !== 'cards').forEach(k => L.push(`          ${J(k)}: ${J(sec[k])},`));
+      L.push('          "cards": [');
+      L.push(sec.cards.map(c => '            ' + J(c)).join(',\n'));
+      L.push('          ]');
+      L.push('        }' + (j < s.sections.length - 1 ? ',' : ''));
+    });
+    L.push('      ]');
+    L.push('    }' + (i < D.sets.length - 1 ? ',' : ''));
+  });
+  L.push('  ]', '};', '');
+  return L.join('\n');
+}
+const b64 = str => { const bytes = new TextEncoder().encode(str); let bin = ''; bytes.forEach(b => bin += String.fromCharCode(b)); return btoa(bin); };
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+
+function askKey(err){
+  $('keyErr').hidden = !err; $('keyErr').textContent = err || '';
+  $('tok').value = '';
+  $('keyDlg').showModal();
+}
+$('keyForm').addEventListener('submit', e => {
+  if (e.submitter && e.submitter.value === 'ok') {
+    const v = $('tok').value.trim();
+    if (!v) { e.preventDefault(); $('keyErr').hidden = false; $('keyErr').textContent = 'Paste the key first.'; return; }
+    store.set('binderToken', v);
+    $('tok').value = '';
+    save();
+  }
+});
+
+async function save(){
+  const token = store.get('binderToken', '');
+  if (!token) return askKey();
+  const n = nPending(); if (!n) return;
+  $('save').disabled = true; $('editMsg').textContent = 'Saving…';
+  const api = `https://api.github.com/repos/${repo}/contents/data.js`;
+  const h = {Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json'};
+  try {
+    const r0 = await fetch(api + '?ref=main&t=' + Date.now(), {headers: h, cache: 'no-store'});
+    if (r0.status === 401 || r0.status === 403 || r0.status === 404) { store.del('binderToken'); return askKey("GitHub didn't accept that key, or it can't see this repository. Make a new one with the steps above."); }
+    if (!r0.ok) throw new Error('GitHub said ' + r0.status);
+    const sha = (await r0.json()).sha;
+    D.updated = today();
+    const names = Object.keys(pending).map(k => { const [sid, si, ci] = k.split('|'); const c = D.sets.find(x => x.id === sid).sections[+si].cards[+ci]; return `${c[0]} (${c[1] ? 'have' : 'need'})`; });
+    const msg = 'Tick off: ' + names.slice(0, 6).join(', ') + (names.length > 6 ? ` and ${names.length - 6} more` : '');
+    const r1 = await fetch(api, {method: 'PUT', headers: {...h, 'Content-Type': 'application/json'}, body: JSON.stringify({message: msg, content: b64(serialize()), sha, branch: 'main'})});
+    if (r1.status === 401 || r1.status === 403) { store.del('binderToken'); return askKey("This key can't save changes. Check Contents is set to Read and write, then make a new key."); }
+    if (r1.status === 409) throw new Error('the card list changed on GitHub at the same time. Reload the page and try again');
+    if (!r1.ok) throw new Error('GitHub said ' + r1.status);
+    for (const k of Object.keys(pending)) original.set(k, pending[k]);
+    pending = {}; store.set('binderPending', pending);
+    render();
+    $('editMsg').textContent = `Saved ${n} change${n>1?'s':''}. The live page catches up in about a minute.`;
+  } catch(err) {
+    $('editMsg').textContent = `Couldn't save: ${err.message}. Your changes are kept on this device; try Save again.`;
+    $('save').disabled = false;
+  }
+}
+
+// ---------------------------------------------------------------- events
+function toggle(k){
+  const [sid, si, ci] = k.split('|');
+  const c = D.sets.find(x => x.id === sid).sections[+si].cards[+ci];
+  c[1] = c[1] ? 0 : 1;
+  if (original.get(k) === c[1]) delete pending[k]; else pending[k] = c[1];
+  store.set('binderPending', pending);
+  $('editMsg').textContent = nPending() ? 'Tap more cards, then Save.' : 'Tap a card to switch it between Have and Need.';
+  render();
+}
+$('main').addEventListener('click', e => {
+  const sh = e.target.closest('.sh');
+  if (sh) { const id = sh.dataset.sec; shut.has(id) ? shut.delete(id) : shut.add(id); store.set('binderShut', [...shut]); return render(); }
+  const all = e.target.closest('[data-all]');
+  if (all) { const s = cur(); s.sections.forEach(sec => { const id = `${s.id}|${sec.name}`; all.dataset.all === 'shut' ? shut.add(id) : shut.delete(id); }); store.set('binderShut', [...shut]); return render(); }
+  if (!editing) return;
+  const pk = e.target.closest('.pk');
+  if (pk) toggle(pk.dataset.k);
+});
+$('main').addEventListener('keydown', e => { if (editing && (e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('pk')) { e.preventDefault(); toggle(e.target.dataset.k); } });
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ location.hash = b.dataset.id; } });
+$('filters').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; f = b.dataset.f; store.set('binderFilter', f); render(); });
+$('views').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; view = b.dataset.v; store.set('binderView', view); render(); });
+$('q').addEventListener('input', e => { q = e.target.value; render(); });
+$('edit').addEventListener('click', () => { editing = !editing; render(); });
+$('done').addEventListener('click', () => { editing = false; render(); });
+$('save').addEventListener('click', save);
+$('undo').addEventListener('click', () => {
+  for (const k of Object.keys(pending)) { const [sid, si, ci] = k.split('|'); D.sets.find(x => x.id === sid).sections[+si].cards[+ci][1] = original.get(k); }
+  pending = {}; store.set('binderPending', pending);
+  $('editMsg').textContent = 'Changes undone.';
+  render();
+});
+$('forget').addEventListener('click', () => { store.del('binderToken'); render(); });
+$('copy').addEventListener('click', async e => {
+  const b = e.currentTarget;
   const s = cur();
-  return s.name + ' – still need\n' + s.sections.map(sec => {
+  const text = s.name + ' – still need\n' + s.sections.map(sec => {
     const n = sec.cards.filter(c => !c[1]);
     return n.length ? `\n${sec.name} (${n.length})\n` + n.map(c => { const pr = P[keyOf(sec, c)]; return '- ' + c[0] + (pr ? ' (about ' + aud(pr.typical ?? pr.last) + ')' : ''); }).join('\n') : '';
   }).join('\n').trim();
-}
-
-$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ location.hash = b.dataset.id; } });
-document.querySelector('.seg').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; f = b.dataset.f; try{ localStorage.setItem('binderFilter', f); }catch(e){} render(); });
-$('q').addEventListener('input', e => { q = e.target.value; render(); });
-$('copy').addEventListener('click', async e => {
-  const b = e.currentTarget;
-  try { await navigator.clipboard.writeText(needText()); b.textContent = 'Copied'; }
+  try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; }
   catch(err) { b.textContent = 'Copy blocked'; }
   setTimeout(() => b.textContent = 'Copy need list', 1600);
 });
@@ -202,9 +478,11 @@ document.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.targ
 document.addEventListener('load', e => { if (e.target.tagName === 'IMG') e.target.classList.add('ok'); }, true);
 addEventListener('claude:export', e => {
   const s = cur();
-  e.detail.setRows('#main', s.sections.flatMap(sec => sec.cards.map(c => ({Section: sec.name, Card: c[0], Status: c[1] ? 'Have' : 'Need'}))));
+  e.detail.setRows('#main', s.sections.flatMap(sec => sec.cards.map(c => { const p = P[keyOf(sec, c)]; return {Section: sec.name, Card: c[0], Status: c[1] ? 'Have' : 'Need', 'Typical price (AUD)': p ? (p.typical ?? p.last).toFixed(2) : ''}; })));
 });
+if (nPending()) { editing = true; }
 render();
+if (nPending()) $('editMsg').textContent = `You have ${nPending()} unsaved change${nPending()>1?'s':''} from earlier. Save them or undo.`;
 }
 </script>
 </body>

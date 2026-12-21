@@ -2,6 +2,15 @@
 
 A live page showing which cards we have and which we still need, set by set.
 
+## Using the page
+
+- **Grid / Binder pages:** Binder pages lays the set out 9 cards a page, in set order, like the real binder.
+- **Sections:** tap a section heading to open or close it; the page remembers.
+- **Price links:** every card links to its eBay Australia sold listings and a PriceCharting search.
+- **Tick off cards:** on the live page, tap "Tick off cards", tap cards to switch Have / Need, then Save.
+  Saving commits `data.js` to this repo. Each device needs a GitHub fine-grained token, made once,
+  limited to this repository with Contents: Read and write. It's kept in that browser only.
+
 ## Updating the list
 
 Everything lives in `data.js`. Each card is a line like:
