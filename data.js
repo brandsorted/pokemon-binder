@@ -1,8 +1,9 @@
 // Your collection. 1 = we have it, 0 = we still need it.
-// Third value = card number, used to show the card photo (from TCGdex).
+// Third value = card number, used to show the card photo (from pokemontcg.io).
 // To add a set, copy a block inside "sets" and change it.
 window.BINDER = {
-  "imageBase": "https://assets.tcgdex.net/en/",
+  "imageBase": "https://images.scrydex.com/pokemon/",
+  "imageSuffix": "/small",
   "updated": "2026-12-21",
   "sets": [
     {
@@ -11,7 +12,7 @@ window.BINDER = {
       "sections": [
         {
           "name": "Main set",
-          "img": "me/30th/",
+          "img": "me55-",
           "cards": [
             ["Exeggcute",1,"001"],
             ["Alolan Exeggutor",0,"002"],
@@ -115,7 +116,7 @@ window.BINDER = {
         },
         {
           "name": "Special illustration rares and other secret rares",
-          "img": "me/30th/",
+          "img": "me55-",
           "cards": [
             ["Fuecoco ex",0,"147"],
             ["Greninja ex",0,"148"],
@@ -133,7 +134,7 @@ window.BINDER = {
         },
         {
           "name": "Pikachu collection",
-          "img": "me/30th/",
+          "img": "me55-",
           "cards": [
             ["01/30 Pikachu",1,"023"],
             ["02/30 Pikachu",1,"024"],
@@ -169,7 +170,7 @@ window.BINDER = {
         },
         {
           "name": "Promos",
-          "img": "me/mep/",
+          "img": "mep-",
           "cards": [
             ["Alolan Exeggutor – MEP 094",1,"094"],
             ["Lucario – MEP 095",0,"095"],
@@ -190,7 +191,7 @@ window.BINDER = {
             ["Pikachu ex – MEP 109",0,"109"],
             ["Umbreon ex – MEP 110",0,"110"],
             ["Mewtwo – stamped promo",1],
-            ["Eevee – Cosmos Holo promo",1,"me/30th/116"]
+            ["Eevee – Cosmos Holo promo",1,"me55-116"]
           ]
         }
       ]

@@ -6,7 +6,7 @@
 <title>Pokémon binder tracker</title>
 <meta name="claude:search" content="A Pokémon card binder tracker that shows which cards of a set are already in the collection and which are still needed. Cards show their photos in binder-style pockets, in full colour when owned and empty when missing, with progress bars per section, a search box and a have/need filter. Works like a checklist or set completion tracker, with a copyable shopping list of missing cards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://assets.tcgdex.net">
+<link rel="preconnect" href="https://images.scrydex.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fffdf4,#121212);--ink:light-dark(#1d1b16,#f4f1e6);--soft:light-dark(#6b665a,#a9a493);--y:#ffcb05;--r:#e3350d;--blue:#2a75bb;--pocket:light-dark(#f1ecdc,#1f1f1f);--line:light-dark(#ddd5bd,#333);--card:light-dark(#ffffff,#2a2a2a)}
@@ -145,9 +145,10 @@ function render(){
     const sp = st ? sh / st * 100 : 0;
     const shown = sec.cards.map((c,i)=>[c,i]).filter(([c]) => (f==='all' || (f==='have') === !!c[1]) && (!ql || c[0].toLowerCase().includes(ql)));
     const cards = shown.map(([c,i]) => {
-      const ref = c[2] ? (String(c[2]).includes('/') ? c[2] : (sec.img || '') + c[2]) : '';
-      const num = c[2] && !String(c[2]).includes('/') ? '#' + c[2] : '';
-      const img = ref && D.imageBase ? `<img loading="lazy" decoding="async" src="${esc(D.imageBase + ref + '/low.webp')}" alt="${esc(c[0])}">` : '';
+      const isId = c[2] && /[a-z]/i.test(c[2]);
+      const ref = c[2] ? (isId ? c[2] : (sec.img || '') + (parseInt(c[2], 10) || c[2])) : '';
+      const num = c[2] && !isId ? '#' + c[2] : '';
+      const img = ref && D.imageBase ? `<img loading="lazy" decoding="async" src="${esc(D.imageBase + ref + (D.imageSuffix || ''))}" alt="${esc(c[0])}">` : '';
       return `<div><div class="pk ${c[1]?'h':'n'}">${img}<span class="no">${esc(num || i+1)}</span><span class="nm">${esc(c[0])}</span><span class="tag">${c[1]?'Have':'Need'}</span></div><div class="cap">${num?`<span>${esc(num)}</span>`:''}${esc(c[0])}</div></div>`;
     }).join('');
     return `<section class="sec"><div class="sh"><h2>${esc(sec.name)}</h2><span class="c"><b>${sh}</b> of ${st} · ${st-sh} to find</span></div>
