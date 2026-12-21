@@ -6,6 +6,7 @@
 <title>Pokémon binder tracker</title>
 <meta name="claude:search" content="A Pokémon card binder tracker that shows which cards of a set are already in the collection and which are still needed. Cards show their photos in binder-style pockets, in full colour when owned and empty when missing, with progress bars per section, a search box and a have/need filter. Works like a checklist or set completion tracker, with a copyable shopping list of missing cards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://assets.tcgdex.net">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fffdf4,#121212);--ink:light-dark(#1d1b16,#f4f1e6);--soft:light-dark(#6b665a,#a9a493);--y:#ffcb05;--r:#e3350d;--blue:#2a75bb;--pocket:light-dark(#f1ecdc,#1f1f1f);--line:light-dark(#ddd5bd,#333);--card:light-dark(#ffffff,#2a2a2a)}
@@ -97,10 +98,12 @@ main{padding-block:28px 60px}
 .pk .no{font-family:Rubik,sans-serif;font-weight:700;font-size:13px;opacity:.7}
 .pk .nm{font-weight:600;overflow-wrap:anywhere}
 .pk .tag{align-self:flex-start;font-size:12px;font-weight:600;border-radius:99px;padding:2px 8px;position:relative;z-index:2}
-.pk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:8px;z-index:1;background:var(--card)}
-.pk.n img{filter:grayscale(1);opacity:.4}
-.pk:has(img) .no,.pk:has(img) .nm{visibility:hidden}
-.pk.n:has(img){border-style:dashed;padding:6px}
+.pk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:8px;z-index:1;opacity:0;transition:opacity .3s}
+.pk img.ok{opacity:1}
+.pk.n img{filter:grayscale(1)}
+.pk.n img.ok{opacity:.4}
+.pk:has(img.ok) .no,.pk:has(img.ok) .nm{visibility:hidden}
+.pk.n:has(img.ok){padding:6px}
 .pk.n:has(img) img{inset:4px;width:calc(100% - 8px);height:calc(100% - 8px)}
 .cap{font-size:13px;line-height:1.25;margin-top:5px;overflow-wrap:anywhere}
 .cap span{color:var(--soft);font-weight:600;margin-right:4px}
@@ -144,7 +147,7 @@ function render(){
     const cards = shown.map(([c,i]) => {
       const ref = c[2] ? (String(c[2]).includes('/') ? c[2] : (sec.img || '') + c[2]) : '';
       const num = c[2] && !String(c[2]).includes('/') ? '#' + c[2] : '';
-      const img = ref && D.imageBase ? `<img loading="lazy" src="${esc(D.imageBase + ref + '/low.webp')}" alt="${esc(c[0])}">` : '';
+      const img = ref && D.imageBase ? `<img loading="lazy" decoding="async" src="${esc(D.imageBase + ref + '/low.webp')}" alt="${esc(c[0])}">` : '';
       return `<div><div class="pk ${c[1]?'h':'n'}">${img}<span class="no">${esc(num || i+1)}</span><span class="nm">${esc(c[0])}</span><span class="tag">${c[1]?'Have':'Need'}</span></div><div class="cap">${num?`<span>${esc(num)}</span>`:''}${esc(c[0])}</div></div>`;
     }).join('');
     return `<section class="sec"><div class="sh"><h2>${esc(sec.name)}</h2><span class="c"><b>${sh}</b> of ${st} · ${st-sh} to find</span></div>
@@ -173,6 +176,7 @@ $('copy').addEventListener('click', async e => {
 });
 addEventListener('hashchange', render);
 document.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
+document.addEventListener('load', e => { if (e.target.tagName === 'IMG') e.target.classList.add('ok'); }, true);
 addEventListener('claude:export', e => {
   const s = cur();
   e.detail.setRows('#main', s.sections.flatMap(sec => sec.cards.map(c => ({Section: sec.name, Card: c[0], Status: c[1] ? 'Have' : 'Need'}))));
