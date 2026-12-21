@@ -121,8 +121,10 @@ footer{color:var(--soft);font-size:14px;padding-bottom:40px}
 <main class="wrap" id="main"></main>
 <footer class="wrap" id="foot"></footer>
 
-<script src="data.js"></script>
-<script src="prices.js"></script>
+<script>
+// Always load the latest card list and prices, not a copy the browser saved earlier.
+{ const v = Date.now(); for (const f of ["data.js", "prices.js"]) document.write(`<script src="${f}?v=${v}"><\/script>`); }
+</script>
 <script>
 {
 const D = window.BINDER || {sets:[]};
