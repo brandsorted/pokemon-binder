@@ -4,7 +4,8 @@ Pulls the last 14 days of eBay.com.au sold listings (Australian sellers only) fo
 prices/cards.json through Apify (actor caffein.dev/ebay-sold-listings), keeps only clean raw
 English copies of the exact card, and writes prices.js:
 
-  last sold price + date, and the median of the last 7 days vs the 7 days before
+  typical price (median of the last 7 days, or 14 if the week had under 3 sales), the last sale,
+  and the median of the last 7 days vs the 7 days before
   (arrow up / down, or steady when the move is under 3%).
 
 Run:  APIFY_TOKEN=... python prices/update_prices.py
@@ -92,7 +93,10 @@ def summarise(sales, today):
     fortnight = today - timedelta(days=14)
     this = [s["price"] for s in sales if date.fromisoformat(s["date"]) > week]
     prev = [s["price"] for s in sales if fortnight < date.fromisoformat(s["date"]) <= week]
-    res = {"last": sales[0]["price"], "lastDate": sales[0]["date"], "lastUrl": sales[0]["url"],
+    recent = this if len(this) >= MIN_PER_WEEK else this + prev
+    typical = statistics.median(recent) if len(recent) >= MIN_PER_WEEK else sales[0]["price"]
+    res = {"typical": round(typical, 2), "typicalN": len(recent) if len(recent) >= MIN_PER_WEEK else 1,
+           "last": sales[0]["price"], "lastDate": sales[0]["date"], "lastUrl": sales[0]["url"],
            "n7": len(this), "nPrev": len(prev)}
     if len(this) >= MIN_PER_WEEK and len(prev) >= MIN_PER_WEEK:
         m1, m0 = statistics.median(this), statistics.median(prev)
