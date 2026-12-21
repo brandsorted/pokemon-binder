@@ -191,7 +191,7 @@ window.BINDER = {
             ["Espeon ex – MEP 108",1,"108"],
             ["Pikachu ex – MEP 109",0,"109"],
             ["Umbreon ex – MEP 110",0,"110"],
-            ["Mewtwo – stamped promo",1],
+            ["Mewtwo – stamped promo (063/128)",1,"me55-63","me55-63-stamp"],
             ["Eevee – Cosmos Holo promo",1,"me55-116"]
           ]
         }
