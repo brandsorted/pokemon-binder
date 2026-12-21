@@ -107,6 +107,11 @@ main{padding-block:28px 60px}
 .pk.n:has(img) img{inset:4px;width:calc(100% - 8px);height:calc(100% - 8px)}
 .cap{font-size:13px;line-height:1.25;margin-top:5px;overflow-wrap:anywhere}
 .cap span{color:var(--soft);font-weight:600;margin-right:4px}
+.pr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;margin-top:3px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none}
+.pr:hover .amt{text-decoration:underline}
+.pr b{font-size:12.5px;font-weight:700}
+.pr .up{color:#1e8e4a}.pr .down{color:var(--r)}.pr .steady,.pr .na{color:var(--soft);font-weight:600}
+.lede small{display:block;font-size:14px;margin-top:6px}
 .pk.h .tag{background:rgba(29,27,22,.85);color:#ffcb05}
 .pk.n .tag{background:var(--r);color:#fff}
 .empty{color:var(--soft);padding:8px 2px}
@@ -117,9 +122,20 @@ footer{color:var(--soft);font-size:14px;padding-bottom:40px}
 <footer class="wrap" id="foot"></footer>
 
 <script src="data.js"></script>
+<script src="prices.js"></script>
 <script>
 {
 const D = window.BINDER || {sets:[]};
+const P = (window.PRICES && window.PRICES.prices) || {};
+const aud = n => '$' + n.toLocaleString('en-AU', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const fmtDate = d => new Date(d + 'T00:00:00').toLocaleDateString('en-AU', {day: 'numeric', month: 'short'});
+const keyOf = (sec, c) => c[3] || (c[2] && !/[a-z]/i.test(c[2]) ? (sec.img || '') + parseInt(c[2], 10) : '');
+function priceHtml(p){
+  if(!p) return '';
+  const arrow = p.trend === 'up' ? `<b class="up">▲ ${Math.round(p.change*100)}%</b>` : p.trend === 'down' ? `<b class="down">▼ ${Math.abs(Math.round(p.change*100))}%</b>` : p.trend === 'steady' ? '<b class="steady">→ steady</b>' : '<b class="na">– no weekly trend yet</b>';
+  const tip = `Last sold ${fmtDate(p.lastDate)} on eBay Australia` + (p.week ? `. Median this week ${aud(p.week)} (${p.n7} sales) vs ${aud(p.prevWeek)} the week before (${p.nPrev} sales)` : '');
+  return `<a class="pr" href="${esc(p.lastUrl)}" target="_blank" rel="noopener" title="${esc(tip)}"><span class="amt">${aud(p.last)}</span>${arrow}</a>`;
+}
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let f = 'all', q = '';
 try { f = localStorage.getItem('binderFilter') || 'all'; } catch(e) {}
@@ -136,6 +152,8 @@ function render(){
   const p = t ? Math.round(h / t * 100) : 0;
   $('title').textContent = s.name;
   $('lede').innerHTML = `We have <b>${p}%</b> of the set: ${h} of ${t} cards, with ${t-h} still to find across ${s.sections.length} sections.`;
+  const need = s.sections.flatMap(sec => sec.cards.filter(c => !c[1]).map(c => P[keyOf(sec, c)]).filter(Boolean));
+  if (need.length && window.PRICES) $('lede').innerHTML += `<small>The ${need.length} priced cards we still need last sold for ${aud(need.reduce((a, x) => a + x.last, 0))} in total on eBay Australia (prices updated ${fmtDate(window.PRICES.updated)}).</small>`;
   $('have').textContent = h; $('needN').textContent = t - h; $('pct').textContent = p + '%';
   $('arc').setAttribute('stroke-dasharray', `${(2*Math.PI*50*p/100).toFixed(1)} 400`);
   document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === f));
@@ -149,7 +167,7 @@ function render(){
       const ref = c[2] ? (isId ? c[2] : (sec.img || '') + (parseInt(c[2], 10) || c[2])) : '';
       const num = c[2] && !isId ? '#' + c[2] : '';
       const img = ref && D.imageBase ? `<img loading="lazy" decoding="async" src="${esc(D.imageBase + ref + (D.imageSuffix || ''))}" alt="${esc(c[0])}">` : '';
-      return `<div><div class="pk ${c[1]?'h':'n'}">${img}<span class="no">${esc(num || i+1)}</span><span class="nm">${esc(c[0])}</span><span class="tag">${c[1]?'Have':'Need'}</span></div><div class="cap">${num?`<span>${esc(num)}</span>`:''}${esc(c[0])}</div></div>`;
+      return `<div><div class="pk ${c[1]?'h':'n'}">${img}<span class="no">${esc(num || i+1)}</span><span class="nm">${esc(c[0])}</span><span class="tag">${c[1]?'Have':'Need'}</span></div><div class="cap">${num?`<span>${esc(num)}</span>`:''}${esc(c[0])}${priceHtml(P[keyOf(sec,c)])}</div></div>`;
     }).join('');
     return `<section class="sec"><div class="sh"><h2>${esc(sec.name)}</h2><span class="c"><b>${sh}</b> of ${st} · ${st-sh} to find</span></div>
       <div class="prog"><i class="${sh===st?'done':''}" style="width:${sp}%"></i></div>
@@ -162,7 +180,7 @@ function needText(){
   const s = cur();
   return s.name + ' – still need\n' + s.sections.map(sec => {
     const n = sec.cards.filter(c => !c[1]);
-    return n.length ? `\n${sec.name} (${n.length})\n` + n.map(c => '- ' + c[0]).join('\n') : '';
+    return n.length ? `\n${sec.name} (${n.length})\n` + n.map(c => { const pr = P[keyOf(sec, c)]; return '- ' + c[0] + (pr ? ' (last sold ' + aud(pr.last) + ')' : ''); }).join('\n') : '';
   }).join('\n').trim();
 }
 

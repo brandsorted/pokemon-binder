@@ -1,5 +1,6 @@
 // Your collection. 1 = we have it, 0 = we still need it.
 // Third value = card number, used to show the card photo (from pokemontcg.io).
+// Optional fourth value = price key in prices.js, when two cards share a number.
 // To add a set, copy a block inside "sets" and change it.
 window.BINDER = {
   "imageBase": "https://images.scrydex.com/pokemon/",
@@ -180,7 +181,7 @@ window.BINDER = {
             ["Greninja ex – MEP 099",0,"099"],
             ["Sylveon ex – MEP 100",1,"100"],
             ["Nidorina – MEP 101",0,"101"],
-            ["Nidorina – Pokémon Center stamp",0,"101"],
+            ["Nidorina – Pokémon Center stamp",0,"101","mep-101-stamp"],
             ["Victini – MEP 102",0,"102"],
             ["Zeraora – MEP 103",0,"103"],
             ["Mewtwo – MEP 104",0,"104"],
