@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pokémon binder tracker</title>
-<meta name="claude:search" content="A Pokémon card binder tracker that shows which cards of a set are already in the collection and which are still needed. Cards sit in binder-style pockets, filled when owned and empty when missing, with progress bars per section, a search box and a have/need filter. Works like a checklist or set completion tracker, with a copyable shopping list of missing cards.">
+<meta name="claude:search" content="A Pokémon card binder tracker that shows which cards of a set are already in the collection and which are still needed. Cards show their photos in binder-style pockets, in full colour when owned and empty when missing, with progress bars per section, a search box and a have/need filter. Works like a checklist or set completion tracker, with a copyable shopping list of missing cards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -96,7 +96,13 @@ main{padding-block:28px 60px}
 .pk.n{border:2px dashed var(--r);background:var(--card);color:var(--ink)}
 .pk .no{font-family:Rubik,sans-serif;font-weight:700;font-size:13px;opacity:.7}
 .pk .nm{font-weight:600;overflow-wrap:anywhere}
-.pk .tag{align-self:flex-start;font-size:12px;font-weight:600;border-radius:99px;padding:2px 8px}
+.pk .tag{align-self:flex-start;font-size:12px;font-weight:600;border-radius:99px;padding:2px 8px;position:relative;z-index:2}
+.pk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:8px;z-index:1;background:var(--card)}
+.pk.n img{filter:grayscale(1);opacity:.4}
+.pk.n:has(img){border-style:dashed;padding:6px}
+.pk.n:has(img) img{inset:4px;width:calc(100% - 8px);height:calc(100% - 8px)}
+.cap{font-size:13px;line-height:1.25;margin-top:5px;overflow-wrap:anywhere}
+.cap span{color:var(--soft);font-weight:600;margin-right:4px}
 .pk.h .tag{background:rgba(29,27,22,.85);color:#ffcb05}
 .pk.n .tag{background:var(--r);color:#fff}
 .empty{color:var(--soft);padding:8px 2px}
@@ -134,7 +140,12 @@ function render(){
     const [sh, st] = count(sec.cards);
     const sp = st ? sh / st * 100 : 0;
     const shown = sec.cards.map((c,i)=>[c,i]).filter(([c]) => (f==='all' || (f==='have') === !!c[1]) && (!ql || c[0].toLowerCase().includes(ql)));
-    const cards = shown.map(([c,i]) => `<div class="pk ${c[1]?'h':'n'}"><span class="no">${i+1}</span><span class="nm">${esc(c[0])}</span><span class="tag">${c[1]?'Have':'Need'}</span></div>`).join('');
+    const cards = shown.map(([c,i]) => {
+      const ref = c[2] ? (String(c[2]).includes('/') ? c[2] : (sec.img || '') + c[2]) : '';
+      const num = c[2] && !String(c[2]).includes('/') ? '#' + c[2] : '';
+      const img = ref && D.imageBase ? `<img loading="lazy" src="${esc(D.imageBase + ref + '/low.webp')}" alt="${esc(c[0])}">` : '';
+      return `<div><div class="pk ${c[1]?'h':'n'}">${img}<span class="no">${esc(num || i+1)}</span><span class="nm">${esc(c[0])}</span><span class="tag">${c[1]?'Have':'Need'}</span></div><div class="cap">${num?`<span>${esc(num)}</span>`:''}${esc(c[0])}</div></div>`;
+    }).join('');
     return `<section class="sec"><div class="sh"><h2>${esc(sec.name)}</h2><span class="c"><b>${sh}</b> of ${st} · ${st-sh} to find</span></div>
       <div class="prog"><i class="${sh===st?'done':''}" style="width:${sp}%"></i></div>
       ${cards ? `<div class="grid">${cards}</div>` : `<p class="empty">No cards match.</p>`}</section>`;
@@ -160,6 +171,7 @@ $('copy').addEventListener('click', async e => {
   setTimeout(() => b.textContent = 'Copy need list', 1600);
 });
 addEventListener('hashchange', render);
+document.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
 addEventListener('claude:export', e => {
   const s = cur();
   e.detail.setRows('#main', s.sections.flatMap(sec => sec.cards.map(c => ({Section: sec.name, Card: c[0], Status: c[1] ? 'Have' : 'Need'}))));

@@ -8,7 +8,7 @@ Everything lives in `data.js`. Each card is a line like:
 
     ["Umbreon ex", 1]
 
-`1` means we have it, `0` means we still need it. Change the number, save, and push to GitHub. The page updates within a minute or two.
+`1` means we have it, `0` means we still need it. The optional third value is the card number, e.g. `["Umbreon ex", 1, "092"]`, which shows the card photo from [TCGdex](https://tcgdex.dev). Cards without a photo yet show their name instead. Change the number, save, and push to GitHub. The page updates within a minute or two.
 
 ## Adding a new set
 
