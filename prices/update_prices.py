@@ -30,7 +30,6 @@ PRICE_PER_RESULT = 0.0035
 DAYS = 8                       # each Monday pulls the last 8 days; older weeks come from prices/sales.json
 COUNT = 35
 MAX_SPEND_USD = 2.5            # hard cap for one weekly run
-BEST_OFFER_DISCOUNT = 0.12     # eBay shows the asking price on accepted offers
 STEADY_BAND = 0.03             # moves smaller than 3% show as steady
 MIN_PER_WEEK = 3               # sales needed in each week before showing an arrow
 
@@ -38,7 +37,7 @@ BAD = re.compile(r"\b(psa|cgc|bgs|beckett|graded|slab|ace\s*\d|tag\s*\d|gem\s*mi
                  r"proxy|custom|orica|replica|fake|japanese|jpn|japan|chinese|korean|thai|indonesian|"
                  r"french|fr|carte|fran[cç]ais|german|deutsch|italian|italiano|spanish|espa[nñ]ol|portuguese|"
                  r"pick|choose|select|complete\s*set|master\s*set|booster\s*box|"
-                 r"empty|damaged|creased)\b|\b\d+\s*x\b|\bx\s*\d+\b|\s[&+]\s", re.I)
+                 r"empty|damaged|creased|jumbo|oversized?)\b|\b\d+\s*x\b|\bx\s*\d+\b|\s[&+]\s", re.I)
 
 
 def money(s):
@@ -68,12 +67,24 @@ def clean(card, items):
             continue
         if not matches(card, it.get("title")):
             continue
+        # On ebay.com.au, itemLocation is empty for Australian sellers and names the country for
+        # sellers abroad. The search's "domestic" filter lets some overseas sellers through.
+        if it.get("itemLocation"):
+            continue
+        # Best Offer sales only show the asking price, not what was paid, so they're left out.
+        if it.get("isBestOfferAccepted") or it.get("listingType") == "best_offer_accepted":
+            continue
         price = money(it.get("soldPrice"))
         if not price or (it.get("soldCurrency") or "AUD").upper() != "AUD" or not it.get("endedAt"):
             continue
-        if it.get("isBestOfferAccepted") or it.get("listingType") == "best_offer_accepted":
-            price *= 1 - BEST_OFFER_DISCOUNT
-        out.append({"id": str(it.get("itemId")), "date": it["endedAt"], "price": round(price, 2),
+        # Delivered price: the card plus postage, which is what a buyer actually pays.
+        ship = 0.0
+        if it.get("shippingType") not in ("free", "pickup") and it.get("shippingPrice"):
+            if (it.get("shippingCurrency") or "AUD").upper() != "AUD":
+                continue
+            ship = money(it.get("shippingPrice")) or 0.0
+        out.append({"id": str(it.get("itemId")), "date": it["endedAt"], "price": round(price + ship, 2),
+                    "item": round(price, 2), "shipping": round(ship, 2),
                     "title": it.get("title"), "url": it.get("url")})
     return out
 
@@ -159,7 +170,7 @@ def main():
     today = date.today()
     prices = {k: summarise(v, today) for k, v in log.items() if k in cards}
     prices = {k: v for k, v in prices.items() if v}
-    out = {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%d"), "source": "eBay Australia sold listings, Australian sellers",
+    out = {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%d"), "source": "eBay Australia sold listings, Australian sellers, delivered price (card + postage), Best Offers excluded",
            "currency": "AUD", "cost_usd": cost, "prices": prices}
     OUT.write_text("// Written by prices/update_prices.py. Don't edit by hand.\nwindow.PRICES = "
                    + json.dumps(out, indent=1, ensure_ascii=False) + ";\n")
