@@ -186,11 +186,11 @@ window.BINDER = {
             ["Zeraora – MEP 103",0,"103"],
             ["Mewtwo – MEP 104",0,"104"],
             ["Mew – MEP 105",0,"105"],
-            ["Ditto – MEP 106",0,"106"],
+            ["Ditto – MEP 106",1,"106"],
             ["Pikachu ex – MEP 107",1,"107"],
             ["Espeon ex – MEP 108",1,"108"],
-            ["Pikachu ex – MEP 109",0,"109"],
-            ["Umbreon ex – MEP 110",0,"110"],
+            ["Pikachu ex – MEP 109",1,"109"],
+            ["Umbreon ex – MEP 110",1,"110"],
             ["Mewtwo – stamped promo (063/128)",1,"me55-63","me55-63-stamp"],
             ["Eevee – Cosmos Holo promo",1,"me55-116"]
           ]
