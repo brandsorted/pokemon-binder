@@ -221,5 +221,20 @@
    "pokemon center",
    "pok\u00e9mon center"
   ]
+ },
+ "me55-63-stamp": {
+  "query": "mewtwo 063/128 stamped promo",
+  "must": [
+   "mewtwo"
+  ],
+  "number": "(?<!\\d)0?63\\s*/\\s*128",
+  "any": [
+   "stamp",
+   "favorite",
+   "favourite"
+  ],
+  "not": [
+   "mep"
+  ]
  }
 }
