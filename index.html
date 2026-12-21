@@ -110,6 +110,7 @@ main{padding-block:28px 60px}
 .pr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;margin-top:3px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none}
 .pr:hover .amt{text-decoration:underline}
 .pr b{font-size:12.5px;font-weight:700}
+.pr .ls{flex-basis:100%;font-size:12.5px;font-weight:500;color:var(--soft)}
 .pr .up{color:#1e8e4a}.pr .down{color:var(--r)}.pr .steady,.pr .na{color:var(--soft);font-weight:600}
 .lede small{display:block;font-size:14px;margin-top:6px}
 .pk.h .tag{background:rgba(29,27,22,.85);color:#ffcb05}
@@ -135,8 +136,9 @@ const keyOf = (sec, c) => c[3] || (c[2] && !/[a-z]/i.test(c[2]) ? (sec.img || ''
 function priceHtml(p){
   if(!p) return '';
   const arrow = p.trend === 'up' ? `<b class="up">▲ ${Math.round(p.change*100)}%</b>` : p.trend === 'down' ? `<b class="down">▼ ${Math.abs(Math.round(p.change*100))}%</b>` : p.trend === 'steady' ? '<b class="steady">→ steady</b>' : '<b class="na">– no weekly trend yet</b>';
-  const tip = `Last sold ${fmtDate(p.lastDate)} on eBay Australia` + (p.week ? `. Median this week ${aud(p.week)} (${p.n7} sales) vs ${aud(p.prevWeek)} the week before (${p.nPrev} sales)` : '');
-  return `<a class="pr" href="${esc(p.lastUrl)}" target="_blank" rel="noopener" title="${esc(tip)}"><span class="amt">${aud(p.last)}</span>${arrow}</a>`;
+  const typ = p.typical ?? p.last;
+  const tip = `Typical eBay Australia sold price: median of ${p.typicalN || 1} recent sale(s). Last sale ${aud(p.last)} on ${fmtDate(p.lastDate)}` + (p.week ? `. Median this week ${aud(p.week)} (${p.n7} sales) vs ${aud(p.prevWeek)} the week before (${p.nPrev} sales)` : '');
+  return `<a class="pr" href="${esc(p.lastUrl)}" target="_blank" rel="noopener" title="${esc(tip)}"><span class="amt">${aud(typ)}</span>${arrow}<small class="ls">last sale ${aud(p.last)}, ${fmtDate(p.lastDate)}</small></a>`;
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let f = 'all', q = '';
@@ -155,7 +157,7 @@ function render(){
   $('title').textContent = s.name;
   $('lede').innerHTML = `We have <b>${p}%</b> of the set: ${h} of ${t} cards, with ${t-h} still to find across ${s.sections.length} sections.`;
   const need = s.sections.flatMap(sec => sec.cards.filter(c => !c[1]).map(c => P[keyOf(sec, c)]).filter(Boolean));
-  if (need.length && window.PRICES) $('lede').innerHTML += `<small>The ${need.length} priced cards we still need last sold for ${aud(need.reduce((a, x) => a + x.last, 0))} in total on eBay Australia (prices updated ${fmtDate(window.PRICES.updated)}).</small>`;
+  if (need.length && window.PRICES) $('lede').innerHTML += `<small>The ${need.length} priced cards we still need typically sell for about ${aud(need.reduce((a, x) => a + (x.typical ?? x.last), 0))} in total on eBay Australia (prices updated ${fmtDate(window.PRICES.updated)}).</small>`;
   $('have').textContent = h; $('needN').textContent = t - h; $('pct').textContent = p + '%';
   $('arc').setAttribute('stroke-dasharray', `${(2*Math.PI*50*p/100).toFixed(1)} 400`);
   document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === f));
@@ -182,7 +184,7 @@ function needText(){
   const s = cur();
   return s.name + ' – still need\n' + s.sections.map(sec => {
     const n = sec.cards.filter(c => !c[1]);
-    return n.length ? `\n${sec.name} (${n.length})\n` + n.map(c => { const pr = P[keyOf(sec, c)]; return '- ' + c[0] + (pr ? ' (last sold ' + aud(pr.last) + ')' : ''); }).join('\n') : '';
+    return n.length ? `\n${sec.name} (${n.length})\n` + n.map(c => { const pr = P[keyOf(sec, c)]; return '- ' + c[0] + (pr ? ' (about ' + aud(pr.typical ?? pr.last) + ')' : ''); }).join('\n') : '';
   }).join('\n').trim();
 }
 

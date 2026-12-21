@@ -6,6 +6,8 @@ window.PRICES = {
  "cost_usd": null,
  "prices": {
   "me55-147": {
+   "typical": 29.0,
+   "typicalN": 25,
    "last": 27.0,
    "lastDate": "2026-12-21",
    "lastUrl": "https://www.ebay.com.au/itm/168939905833?nordt=true",
@@ -14,6 +16,8 @@ window.PRICES = {
    "trend": null
   },
   "me55-148": {
+   "typical": 30.0,
+   "typicalN": 15,
    "last": 34.99,
    "lastDate": "2026-12-21",
    "lastUrl": "https://www.ebay.com.au/itm/137972747384?nordt=true",
@@ -25,6 +29,8 @@ window.PRICES = {
    "trend": "down"
   },
   "me55-149": {
+   "typical": 65.99,
+   "typicalN": 23,
    "last": 76.99,
    "lastDate": "2026-12-21",
    "lastUrl": "https://www.ebay.com.au/itm/960334604251?nordt=true",
@@ -36,6 +42,8 @@ window.PRICES = {
    "trend": "steady"
   },
   "me55-150": {
+   "typical": 78.16,
+   "typicalN": 20,
    "last": 75.0,
    "lastDate": "2026-12-21",
    "lastUrl": "https://www.ebay.com.au/itm/801063753229?nordt=true",
@@ -47,6 +55,8 @@ window.PRICES = {
    "trend": "steady"
   },
   "me55-151": {
+   "typical": 70.0,
+   "typicalN": 23,
    "last": 53.7,
    "lastDate": "2026-12-21",
    "lastUrl": "https://www.ebay.com.au/itm/366883572926?nordt=true",
@@ -58,6 +68,8 @@ window.PRICES = {
    "trend": "up"
   },
   "me55-152": {
+   "typical": 119.5,
+   "typicalN": 28,
    "last": 119.0,
    "lastDate": "2026-12-21",
    "lastUrl": "https://www.ebay.com.au/itm/198874477085?nordt=true",
@@ -66,6 +78,8 @@ window.PRICES = {
    "trend": null
   },
   "me55-153": {
+   "typical": 57.1,
+   "typicalN": 28,
    "last": 38.4,
    "lastDate": "2026-12-21",
    "lastUrl": "https://www.ebay.com.au/itm/366885276064?nordt=true",
@@ -74,6 +88,8 @@ window.PRICES = {
    "trend": null
   },
   "me55-154": {
+   "typical": 94.99,
+   "typicalN": 25,
    "last": 94.99,
    "lastDate": "2026-12-21",
    "lastUrl": "https://www.ebay.com.au/itm/168939777249?nordt=true",
@@ -82,6 +98,8 @@ window.PRICES = {
    "trend": null
   },
   "me55-155": {
+   "typical": 59.0,
+   "typicalN": 28,
    "last": 49.28,
    "lastDate": "2026-12-21",
    "lastUrl": "https://www.ebay.com.au/itm/801063752998?nordt=true",
@@ -90,6 +108,8 @@ window.PRICES = {
    "trend": null
   },
   "me55-156": {
+   "typical": 29.04,
+   "typicalN": 27,
    "last": 28.6,
    "lastDate": "2026-12-20",
    "lastUrl": "https://www.ebay.com.au/itm/128240868459?nordt=true",
@@ -98,6 +118,8 @@ window.PRICES = {
    "trend": null
   },
   "me55-157": {
+   "typical": 53.7,
+   "typicalN": 25,
    "last": 55.0,
    "lastDate": "2026-12-21",
    "lastUrl": "https://www.ebay.com.au/itm/860240946740?nordt=true",
@@ -109,6 +131,8 @@ window.PRICES = {
    "trend": "down"
   },
   "me55-158": {
+   "typical": 62.12,
+   "typicalN": 25,
    "last": 53.7,
    "lastDate": "2026-12-21",
    "lastUrl": "https://www.ebay.com.au/itm/366883621816?nordt=true",
@@ -117,6 +141,8 @@ window.PRICES = {
    "trend": null
   },
   "mep-101": {
+   "typical": 7.86,
+   "typicalN": 9,
    "last": 8.51,
    "lastDate": "2026-12-21",
    "lastUrl": "https://www.ebay.com.au/itm/860244010086?nordt=true",
@@ -128,6 +154,8 @@ window.PRICES = {
    "trend": "up"
   },
   "mep-102": {
+   "typical": 35.86,
+   "typicalN": 20,
    "last": 42.53,
    "lastDate": "2026-12-21",
    "lastUrl": "https://www.ebay.com.au/itm/801052069789?nordt=true",
@@ -136,6 +164,8 @@ window.PRICES = {
    "trend": null
   },
   "mep-103": {
+   "typical": 34.05,
+   "typicalN": 12,
    "last": 32.34,
    "lastDate": "2026-12-21",
    "lastUrl": "https://www.ebay.com.au/itm/801036451290?nordt=true",
@@ -147,6 +177,8 @@ window.PRICES = {
    "trend": "down"
   },
   "mep-104": {
+   "typical": 19.99,
+   "typicalN": 15,
    "last": 11.1,
    "lastDate": "2026-12-21",
    "lastUrl": "https://www.ebay.com.au/itm/366883608138?nordt=true",
@@ -158,6 +190,8 @@ window.PRICES = {
    "trend": "steady"
   },
   "mep-105": {
+   "typical": 19.62,
+   "typicalN": 10,
    "last": 25.55,
    "lastDate": "2026-12-21",
    "lastUrl": "https://www.ebay.com.au/itm/820477866867?nordt=true",
@@ -169,6 +203,8 @@ window.PRICES = {
    "trend": "steady"
   },
   "mep-106": {
+   "typical": 42.56,
+   "typicalN": 8,
    "last": 46.0,
    "lastDate": "2026-12-20",
    "lastUrl": "https://www.ebay.com.au/itm/237193647783?nordt=true",
@@ -180,6 +216,8 @@ window.PRICES = {
    "trend": "up"
   },
   "mep-107": {
+   "typical": 54.35,
+   "typicalN": 6,
    "last": 53.7,
    "lastDate": "2026-12-21",
    "lastUrl": "https://www.ebay.com.au/itm/840235964362?nordt=true",
@@ -191,6 +229,8 @@ window.PRICES = {
    "trend": "up"
   },
   "mep-108": {
+   "typical": 65.0,
+   "typicalN": 14,
    "last": 64.95,
    "lastDate": "2026-12-21",
    "lastUrl": "https://www.ebay.com.au/itm/237258503230?nordt=true",
@@ -202,6 +242,8 @@ window.PRICES = {
    "trend": "down"
   },
   "mep-109": {
+   "typical": 57.5,
+   "typicalN": 6,
    "last": 55.0,
    "lastDate": "2026-12-21",
    "lastUrl": "https://www.ebay.com.au/itm/128253999319?nordt=true",
@@ -213,6 +255,8 @@ window.PRICES = {
    "trend": "up"
   },
   "mep-110": {
+   "typical": 101.26,
+   "typicalN": 12,
    "last": 59.94,
    "lastDate": "2026-12-21",
    "lastUrl": "https://www.ebay.com.au/itm/168939850622?nordt=true",
@@ -224,6 +268,8 @@ window.PRICES = {
    "trend": "down"
   },
   "mep-101-stamp": {
+   "typical": 9.98,
+   "typicalN": 1,
    "last": 9.98,
    "lastDate": "2026-12-07",
    "lastUrl": "https://www.ebay.com.au/itm/168910230720?nordt=true",

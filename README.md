@@ -22,7 +22,7 @@ Copy the whole `{ "id": ..., "name": ..., "sections": [...] }` block for 30th An
 
 ## Prices
 
-`prices.js` holds the last eBay Australia sold price for the cards worth roughly A$5 or more
+`prices.js` holds the typical eBay Australia sold price (median of the last 7 days) and the last sale for the cards worth roughly A$5 or more
 (the special illustration and futuristic rares, and the MEP 101–110 promos), with an arrow
 comparing the median sold price over the last 7 days with the 7 days before
 (▲ up, ▼ down, → steady when the move is under 3%; no arrow until each week has 3 or more sales).
