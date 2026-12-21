@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pokémon binder tracker</title>
+<meta name="claude:search" content="A Pokémon card binder tracker that shows which cards of a set are already in the collection and which are still needed. Cards sit in binder-style pockets, filled when owned and empty when missing, with progress bars per section, a search box and a have/need filter. Works like a checklist or set completion tracker, with a copyable shopping list of missing cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffdf4,#121212);--ink:light-dark(#1d1b16,#f4f1e6);--soft:light-dark(#6b665a,#a9a493);--y:#ffcb05;--r:#e3350d;--blue:#2a75bb;--pocket:light-dark(#f1ecdc,#1f1f1f);--line:light-dark(#ddd5bd,#333);--card:light-dark(#ffffff,#2a2a2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:Rubik,Inter,sans-serif}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--y);color:#1d1b16}
+header .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center;padding-block:28px 30px}
+header h1{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:4px 0 10px;font-weight:800}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.tabs button{border:2px solid #1d1b16;background:transparent;border-radius:999px;padding:8px 16px;min-height:44px;font-weight:600;cursor:pointer;color:#1d1b16}
+.tabs button[aria-pressed=true]{background:#1d1b16;color:var(--y)}
+.lede{margin:0;font-size:17px;max-width:60ch}
+.lede b{color:var(--r)}
+.big{display:flex;align-items:center;gap:20px;justify-self:end}
+.ring{width:150px;height:150px;flex:none}
+.stat .num{font-size:44px;font-weight:800;line-height:1}
+.stat small{display:block;font-size:14px;margin-top:4px}
+.stat .need{color:var(--r)}
+@media(max-width:720px){header .wrap{grid-template-columns:1fr}.big{justify-self:start}.ring{width:110px;height:110px}}
+</style>
+<header>
+  <div class="wrap">
+    <div>
+      <div class="tabs" id="tabs" role="group" aria-label="Sets"></div>
+      <h1 id="title">Loading…</h1>
+      <p class="lede" id="lede"></p>
+    </div>
+    <div class="big">
+      <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(0,0,0,.15)" stroke-width="16"/>
+        <circle id="arc" cx="60" cy="60" r="50" fill="none" stroke="#1d1b16" stroke-width="16" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="0 400"/>
+        <text id="pct" x="60" y="68" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="26" fill="#1d1b16"></text>
+      </svg>
+      <div class="stat">
+        <div><span class="num" id="have"></span><small>cards we have</small></div>
+        <div style="margin-top:12px"><span class="num need" id="needN"></span><small>still to find</small></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+.bar{background:var(--bg);border-bottom:1px solid var(--line)}
+@media(min-width:721px){.bar{position:sticky;top:0;z-index:5}}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:12px}
+.seg{display:flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:8px 16px;min-height:40px;cursor:pointer;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#q{flex:1 1 200px;font-size:16px;padding:10px 14px;min-height:44px;border:2px solid var(--line);border-radius:12px;background:var(--card)}
+.copy{border:0;background:var(--r);color:#fff;font-weight:600;padding:10px 16px;min-height:44px;border-radius:12px;cursor:pointer}
+</style>
+<div class="bar">
+  <div class="wrap">
+    <div class="seg" role="group" aria-label="Show">
+      <button data-f="all" aria-pressed="true">All</button>
+      <button data-f="have" aria-pressed="false">Have</button>
+      <button data-f="need" aria-pressed="false">Need</button>
+    </div>
+    <input id="q" type="search" placeholder="Search a card, e.g. Umbreon" aria-label="Search cards">
+    <button class="copy" id="copy">Copy need list</button>
+  </div>
+</div>
+
+<style>
+main{padding-block:28px 60px}
+.sec{margin-bottom:44px}
+.sh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:10px}
+.sh h2{font-size:clamp(22px,3vw,28px);margin:0;line-height:1.1}
+.sh .c{font-weight:600;color:var(--soft)}
+.sh .c b{color:var(--ink)}
+.prog{height:10px;background:var(--pocket);border-radius:99px;overflow:hidden;margin-bottom:18px}
+.prog i{display:block;height:100%;background:var(--y);border-radius:99px}
+.prog i.done{background:#3aa655}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;background:var(--pocket);padding:12px;border-radius:16px;border:1px solid var(--line)}
+.pk{position:relative;aspect-ratio:63/88;border-radius:10px;padding:10px 9px;display:flex;flex-direction:column;justify-content:space-between;font-size:14px;line-height:1.25}
+.pk.h{background:linear-gradient(150deg,#fff6c2 0%,#ffcb05 38%,#ffe57a 55%,#f7b500 100%);color:#1d1b16;box-shadow:0 1px 0 rgba(0,0,0,.08),0 3px 8px rgba(0,0,0,.12)}
+.pk.n{border:2px dashed var(--r);background:var(--card);color:var(--ink)}
+.pk .no{font-family:Rubik,sans-serif;font-weight:700;font-size:13px;opacity:.7}
+.pk .nm{font-weight:600;overflow-wrap:anywhere}
+.pk .tag{align-self:flex-start;font-size:12px;font-weight:600;border-radius:99px;padding:2px 8px}
+.pk.h .tag{background:rgba(29,27,22,.85);color:#ffcb05}
+.pk.n .tag{background:var(--r);color:#fff}
+.empty{color:var(--soft);padding:8px 2px}
+footer{color:var(--soft);font-size:14px;padding-bottom:40px}
+@media(max-width:480px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:8px}.pk{font-size:12.5px;padding:7px 6px}.pk .tag{font-size:11px;padding:1px 6px}}
+</style>
+<main class="wrap" id="main"></main>
+<footer class="wrap" id="foot"></footer>
+
+<script src="data.js"></script>
+<script>
+{
+const D = window.BINDER || {sets:[]};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let f = 'all', q = '';
+try { f = localStorage.getItem('binderFilter') || 'all'; } catch(e) {}
+const $ = id => document.getElementById(id);
+const cur = () => D.sets.find(s => s.id === location.hash.slice(1)) || D.sets[0];
+
+function count(cards){ const h = cards.filter(c => c[1]).length; return [h, cards.length]; }
+
+function render(){
+  const s = cur(); if(!s) return;
+  $('tabs').innerHTML = D.sets.map(x => `<button data-id="${esc(x.id)}" aria-pressed="${x===s}">${esc(x.name)}</button>`).join('');
+  const all = s.sections.flatMap(x => x.cards);
+  const [h, t] = count(all);
+  const p = t ? Math.round(h / t * 100) : 0;
+  $('title').textContent = s.name;
+  $('lede').innerHTML = `We have <b>${p}%</b> of the set: ${h} of ${t} cards, with ${t-h} still to find across ${s.sections.length} sections.`;
+  $('have').textContent = h; $('needN').textContent = t - h; $('pct').textContent = p + '%';
+  $('arc').setAttribute('stroke-dasharray', `${(2*Math.PI*50*p/100).toFixed(1)} 400`);
+  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === f));
+  const ql = q.trim().toLowerCase();
+  $('main').innerHTML = s.sections.map(sec => {
+    const [sh, st] = count(sec.cards);
+    const sp = st ? sh / st * 100 : 0;
+    const shown = sec.cards.map((c,i)=>[c,i]).filter(([c]) => (f==='all' || (f==='have') === !!c[1]) && (!ql || c[0].toLowerCase().includes(ql)));
+    const cards = shown.map(([c,i]) => `<div class="pk ${c[1]?'h':'n'}"><span class="no">${i+1}</span><span class="nm">${esc(c[0])}</span><span class="tag">${c[1]?'Have':'Need'}</span></div>`).join('');
+    return `<section class="sec"><div class="sh"><h2>${esc(sec.name)}</h2><span class="c"><b>${sh}</b> of ${st} · ${st-sh} to find</span></div>
+      <div class="prog"><i class="${sh===st?'done':''}" style="width:${sp}%"></i></div>
+      ${cards ? `<div class="grid">${cards}</div>` : `<p class="empty">No cards match.</p>`}</section>`;
+  }).join('');
+  $('foot').textContent = D.updated ? `List last updated ${D.updated}.` : '';
+}
+
+function needText(){
+  const s = cur();
+  return s.name + ' – still need\n' + s.sections.map(sec => {
+    const n = sec.cards.filter(c => !c[1]);
+    return n.length ? `\n${sec.name} (${n.length})\n` + n.map(c => '- ' + c[0]).join('\n') : '';
+  }).join('\n').trim();
+}
+
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ location.hash = b.dataset.id; } });
+document.querySelector('.seg').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; f = b.dataset.f; try{ localStorage.setItem('binderFilter', f); }catch(e){} render(); });
+$('q').addEventListener('input', e => { q = e.target.value; render(); });
+$('copy').addEventListener('click', async e => {
+  const b = e.currentTarget;
+  try { await navigator.clipboard.writeText(needText()); b.textContent = 'Copied'; }
+  catch(err) { b.textContent = 'Copy blocked'; }
+  setTimeout(() => b.textContent = 'Copy need list', 1600);
+});
+addEventListener('hashchange', render);
+addEventListener('claude:export', e => {
+  const s = cur();
+  e.detail.setRows('#main', s.sections.flatMap(sec => sec.cards.map(c => ({Section: sec.name, Card: c[0], Status: c[1] ? 'Have' : 'Need'}))));
+});
+render();
+}
+</script>
+</body>
+</html>
