@@ -1,0 +1,225 @@
+{
+ "me55-147": {
+  "query": "fuecoco ex 147/128",
+  "must": [
+   "fuecoco"
+  ],
+  "number": "(?<!\\d)147\\s*/\\s*128"
+ },
+ "me55-148": {
+  "query": "greninja ex 148/128",
+  "must": [
+   "greninja"
+  ],
+  "number": "(?<!\\d)148\\s*/\\s*128"
+ },
+ "me55-149": {
+  "query": "pikachu ex 149/128",
+  "must": [
+   "pikachu"
+  ],
+  "number": "(?<!\\d)149\\s*/\\s*128"
+ },
+ "me55-150": {
+  "query": "pikachu ex 150/128",
+  "must": [
+   "pikachu"
+  ],
+  "number": "(?<!\\d)150\\s*/\\s*128"
+ },
+ "me55-151": {
+  "query": "mewtwo ex 151/128",
+  "must": [
+   "mewtwo"
+  ],
+  "number": "(?<!\\d)151\\s*/\\s*128"
+ },
+ "me55-152": {
+  "query": "mew ex 152/128",
+  "must": [
+   "mew"
+  ],
+  "number": "(?<!\\d)152\\s*/\\s*128",
+  "not": [
+   "mewtwo"
+  ]
+ },
+ "me55-153": {
+  "query": "sylveon ex 153/128",
+  "must": [
+   "sylveon"
+  ],
+  "number": "(?<!\\d)153\\s*/\\s*128"
+ },
+ "me55-154": {
+  "query": "gengar ex 154/128",
+  "must": [
+   "gengar"
+  ],
+  "number": "(?<!\\d)154\\s*/\\s*128"
+ },
+ "me55-155": {
+  "query": "jirachi ex 155/128",
+  "must": [
+   "jirachi"
+  ],
+  "number": "(?<!\\d)155\\s*/\\s*128"
+ },
+ "me55-156": {
+  "query": "salamence ex 156/128",
+  "must": [
+   "salamence"
+  ],
+  "number": "(?<!\\d)156\\s*/\\s*128"
+ },
+ "me55-157": {
+  "query": "mewtwo ex 157/128",
+  "must": [
+   "mewtwo"
+  ],
+  "number": "(?<!\\d)157\\s*/\\s*128"
+ },
+ "me55-158": {
+  "query": "mew ex 158/128",
+  "must": [
+   "mew"
+  ],
+  "number": "(?<!\\d)158\\s*/\\s*128",
+  "not": [
+   "mewtwo"
+  ]
+ },
+ "mep-101": {
+  "query": "nidorina mep 101",
+  "must": [
+   "nidorina"
+  ],
+  "number": "(?<!\\d)0?101(?!\\d)(?!\\s*/\\s*1)",
+  "not": [
+   "stamp",
+   "pokemon center",
+   "pok\u00e9mon center"
+  ]
+ },
+ "mep-102": {
+  "query": "victini mep 102",
+  "must": [
+   "victini"
+  ],
+  "number": "(?<!\\d)0?102(?!\\d)(?!\\s*/\\s*1)",
+  "not": [
+   "stamp",
+   "pokemon center",
+   "pok\u00e9mon center"
+  ]
+ },
+ "mep-103": {
+  "query": "zeraora mep 103",
+  "must": [
+   "zeraora"
+  ],
+  "number": "(?<!\\d)0?103(?!\\d)(?!\\s*/\\s*1)",
+  "not": [
+   "stamp",
+   "pokemon center",
+   "pok\u00e9mon center"
+  ]
+ },
+ "mep-104": {
+  "query": "mewtwo mep 104",
+  "must": [
+   "mewtwo"
+  ],
+  "number": "(?<!\\d)0?104(?!\\d)(?!\\s*/\\s*1)",
+  "not": [
+   "stamp",
+   "pokemon center",
+   "pok\u00e9mon center"
+  ]
+ },
+ "mep-105": {
+  "query": "mew mep 105",
+  "must": [
+   "mew"
+  ],
+  "number": "(?<!\\d)0?105(?!\\d)(?!\\s*/\\s*1)",
+  "not": [
+   "stamp",
+   "pokemon center",
+   "pok\u00e9mon center",
+   "mewtwo"
+  ]
+ },
+ "mep-106": {
+  "query": "ditto mep 106",
+  "must": [
+   "ditto"
+  ],
+  "number": "(?<!\\d)0?106(?!\\d)(?!\\s*/\\s*1)",
+  "not": [
+   "stamp",
+   "pokemon center",
+   "pok\u00e9mon center"
+  ]
+ },
+ "mep-107": {
+  "query": "pikachu ex mep 107",
+  "must": [
+   "pikachu"
+  ],
+  "number": "(?<!\\d)0?107(?!\\d)(?!\\s*/\\s*1)",
+  "not": [
+   "stamp",
+   "pokemon center",
+   "pok\u00e9mon center"
+  ]
+ },
+ "mep-108": {
+  "query": "espeon ex mep 108",
+  "must": [
+   "espeon"
+  ],
+  "number": "(?<!\\d)0?108(?!\\d)(?!\\s*/\\s*1)",
+  "not": [
+   "stamp",
+   "pokemon center",
+   "pok\u00e9mon center"
+  ]
+ },
+ "mep-109": {
+  "query": "pikachu ex mep 109",
+  "must": [
+   "pikachu"
+  ],
+  "number": "(?<!\\d)0?109(?!\\d)(?!\\s*/\\s*1)",
+  "not": [
+   "stamp",
+   "pokemon center",
+   "pok\u00e9mon center"
+  ]
+ },
+ "mep-110": {
+  "query": "umbreon ex mep 110",
+  "must": [
+   "umbreon"
+  ],
+  "number": "(?<!\\d)0?110(?!\\d)(?!\\s*/\\s*1)",
+  "not": [
+   "stamp",
+   "pokemon center",
+   "pok\u00e9mon center"
+  ]
+ },
+ "mep-101-stamp": {
+  "query": "nidorina mep 101",
+  "must": [
+   "nidorina"
+  ],
+  "number": "(?<!\\d)0?101(?!\\d)(?!\\s*/\\s*1)",
+  "any": [
+   "stamp",
+   "pokemon center",
+   "pok\u00e9mon center"
+  ]
+ }
+}
