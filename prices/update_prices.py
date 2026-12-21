@@ -128,7 +128,7 @@ def run_searches(cards, token):
     cap = round(MAX_SPEND_USD / len(batches), 2)
     runs = []
     for kw in batches:
-        body = {"keywords": kw, "ebaySite": "ebay.com.au", "itemLocation": "domestic", "daysToScrape": DAYS,
+        body = {"keywords": kw, "ebaySite": "ebay.com.au", "sellerCountry": "AU", "daysToScrape": DAYS,
                 "count": COUNT, "categoryId": "183454", "sortOrder": "endedRecently", "exactMatch": False}
         r = requests.post(f"{api}/acts/{ACTOR}/runs", headers=h, json=body, timeout=60,
                           params={"timeout": 900, "maxTotalChargeUsd": cap})
